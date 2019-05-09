@@ -25,3 +25,47 @@ Output:
 main | a_ptr's address: 0x7ffeffbccc38, a_ptr's contents: 0x7ffeffbccc37                                                                                                     
 foo | arg_ptr's address: 0x7ffeffbccc18, arg_ptr's contents: 0x7ffeffbccc37
 ```
+And here's how the fact above is applicable to obtaining dynamically allocated memory from a function via an inout parameter:
+```c
+#include <stdio.h>
+#include <string.h>
+
+int foo(char** arg_ptr)
+{
+    /*
+
+    If I want arg_ptr from main to point to a buffer which is allocated in foo,
+    I need a pointer to pointer:
+
+    char** arg_ptr --> char* a_ptr --> [buffer]
+
+    arg_ptr will be created on foo's stack and initialized with a_ptr's address.
+
+    */
+    printf("foo | arg_ptr's address: %p, arg_ptr's contents: %p\n", 
+    (void*)&arg_ptr, (void*)arg_ptr);
+    
+    /*
+        As we have a_ptr's address, we write something into that address location.
+        In our case, we want a_ptr to hold the address of a first char in an 
+        allocated buffer.
+    */
+    const char* fox = "a fox is sly";
+    int fox_len = strlen(fox) + 1; // (?)
+    *arg_ptr = (char*)malloc(sizeof(char) * fox_len);
+    strncpy(*arg_ptr, fox, fox_len);
+}
+
+int main()
+{
+    char* a_ptr = NULL;
+    printf("main | a_ptr's address: %p, a_ptr's contents: %p\n", (void*)&a_ptr,
+    (void*)a_ptr);
+    foo(&a_ptr); // The argument will be initialized with a_ptr's address
+    printf("main | dynamic string from foo: '%s'\n", a_ptr);
+    free(a_ptr);
+}
+
+// (?) strlen doesn't count null terminators, but we want it to be copied to 
+// prevent illegal reads past the buffer when printf-ing.
+```
