@@ -69,3 +69,9 @@ int main()
 // (?) strlen doesn't count null terminators, but we want it to be copied to 
 // prevent illegal reads past the buffer when printf-ing.
 ```
+Output:
+```
+main | a_ptr's address: 0x7ffe7516a248, a_ptr's contents: (nil)                                                                                                              
+foo | arg_ptr's address: 0x7ffe7516a228, arg_ptr's contents: 0x7ffe7516a248                                                                                                  
+main | dynamic string from foo: 'a fox is sly' 
+```
